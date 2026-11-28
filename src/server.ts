@@ -84,8 +84,175 @@ app.get("/cadastro", (_req: Request, res: Response) => {
   res.redirect("/app/pages/cadastro_usuario.html");
 });
 
-app.get("/dashboard", (_req: Request, res: Response) => {
-  res.redirect("/app/pages/dashboard.html");
+app.get("/dashboard", async (req: Request, res: Response) => {
+  try {
+    const ator = usuarioDaSessao(req);
+
+    if (!ator) {
+      return res.status(401).json({
+        erro: "Usuário não autenticado."
+      });
+    }
+
+    // Busca as demandas que o usuário tem permissão para visualizar
+    const demandas = await executarConsulta<{
+      id: number;
+      titulo: string;
+      tipo: tipoDemanda;
+      prioridade: prioridadeDemanda;
+      status: statusDemanda;
+      prazoFinalizacao: string | null;
+    }>(`
+      SELECT
+        d.id_demanda AS "id",
+        d.titulo AS "titulo",
+        d.tipo AS "tipo",
+        d.prioridade AS "prioridade",
+        d.status AS "status",
+        TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+
+      FROM demandas d
+
+      WHERE EXISTS (
+        SELECT 1
+        FROM usuarios sessao
+        WHERE sessao.id_usuario = :ator
+
+        AND (
+          sessao.perfil = 'Administrador'
+
+          OR (
+            sessao.perfil = 'Líder de Projeto'
+            AND EXISTS (
+              SELECT 1
+              FROM usuarios_projetos vinculo
+              WHERE vinculo.id_usuario = sessao.id_usuario
+              AND vinculo.id_projeto = d.id_projeto
+            )
+          )
+
+          OR (
+            sessao.perfil = 'Membro da Equipe'
+            AND d.id_responsavel = sessao.id_usuario
+            AND EXISTS (
+              SELECT 1
+              FROM usuarios_projetos vinculo
+              WHERE vinculo.id_usuario = sessao.id_usuario
+              AND vinculo.id_projeto = d.id_projeto
+            )
+          )
+        )
+      )
+    `, { ator });
+
+    // Categorias dos indicadores
+    const status = [
+      "Aberta",
+      "Em andamento",
+      "Em revisão",
+      "Concluída",
+      "Cancelada"
+    ];
+
+    const prioridades = [
+      "Crítica",
+      "Alta",
+      "Média",
+      "Baixa"
+    ];
+
+    const tipos = [
+      "Tarefa",
+      "Defeito",
+      "Melhoria",
+      "Documentação"
+    ];
+
+    // Inicializa os contadores
+    const porStatus: Record<string, number> = {};
+    const porPrioridade: Record<string, number> = {};
+    const porTipo: Record<string, number> = {};
+
+    status.forEach((item) => {
+      porStatus[item] = demandas.filter(
+        (d) => d.status === item
+      ).length;
+    });
+
+    prioridades.forEach((item) => {
+      porPrioridade[item] = demandas.filter(
+        (d) => d.prioridade === item
+      ).length;
+    });
+
+    tipos.forEach((item) => {
+      porTipo[item] = demandas.filter(
+        (d) => d.tipo === item
+      ).length;
+    });
+
+    // Considera como abertas estas três situações
+    const statusEmAberto = [
+      "Aberta",
+      "Em andamento",
+      "Em revisão"
+    ];
+
+    const demandasCriticasEmAberto = demandas.filter(
+      (d) =>
+        d.prioridade === "Crítica" &&
+        statusEmAberto.includes(d.status)
+    );
+
+    // Calcula o período de hoje até os próximos 3 dias
+    const formatarData = (data: Date) => {
+      const ano = data.getFullYear();
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const dia = String(data.getDate()).padStart(2, "0");
+
+      return `${ano}-${mes}-${dia}`;
+    };
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    const limite = new Date(hoje);
+    limite.setDate(limite.getDate() + 3);
+
+    const dataHoje = formatarData(hoje);
+    const dataLimite = formatarData(limite);
+
+    const demandasProximasDoPrazo = demandas.filter(
+      (d) =>
+        statusEmAberto.includes(d.status) &&
+        d.prazoFinalizacao !== null &&
+        d.prazoFinalizacao >= dataHoje &&
+        d.prazoFinalizacao <= dataLimite
+    );
+
+    // Retorna os indicadores em JSON
+    return res.status(200).json({
+      total: demandas.length,
+      porStatus,
+      porPrioridade,
+      porTipo,
+      demandasCriticasEmAberto,
+      demandasProximasDoPrazo,
+
+      criterios: {
+        emAberto: "Aberta, Em andamento e Em revisão",
+        proximasDoPrazo:
+          "Demandas em aberto com prazo entre hoje e os próximos 3 dias"
+      }
+    });
+
+  } catch (erro) {
+    console.error("Erro ao carregar dashboard:", erro);
+
+    return res.status(500).json({
+      erro: "Não foi possível carregar os indicadores do dashboard."
+    });
+  }
 });
 
 app.get("/usuarios/projeto", async (req: Request, res: Response) => {
@@ -328,7 +495,7 @@ app.get("/demandas", async (req: Request, res: Response) => {
       INNER JOIN projetos p
           ON d.id_projeto = p.id_projeto
 
-     
+
 WHERE EXISTS (
     SELECT 1
     FROM usuarios sessao
