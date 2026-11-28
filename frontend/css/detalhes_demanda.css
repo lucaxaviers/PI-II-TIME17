@@ -137,6 +137,26 @@ body {
     background-color: #ede9fe;
 }
 
+.aberta {
+    color: #1d4ed8;
+    background-color: #dbeafe;
+}
+
+.andamento {
+    color: #92400e;
+    background-color: #fef3c7;
+}
+
+.concluida {
+    color: #166534;
+    background-color: #dcfce7;
+}
+
+.cancelada {
+    color: #991b1b;
+    background-color: #fee2e2;
+}
+
 .prioridade {
     color: #b45309;
 }
@@ -292,6 +312,17 @@ body {
     color: #145a32;
     background-color: #e6f6ec;
     border: 1px solid #239b56;
+}
+
+.alerta-erro {
+    color: #991b1b;
+    background-color: #fee2e2;
+    border: 1px solid #dc2626;
+}
+
+.estado-vazio {
+    color: #666666;
+    font-size: 14px;
 }
 
 /* Botões */

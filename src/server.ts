@@ -4,12 +4,14 @@
    Autor (rotas de login/cadastro, redirecionamentos e verificacao de sessao): Lucas Rodrigues Xavier | 25000508
    Autor (integracao das rotas de cadastro e edicao de demandas): Gabriel Santucci de Novaes | 26002102
    Autor (listagem, filtros e ordenacao de demandas, projetos e usuarios por projeto, CORS e frontend estatico): Felipe D. dos Passos | 26002875
+   Autor (integracao das rotas de detalhes e comentarios de demandas): Enrico Locateli Costa | 26003119
    ========================================== */
 
 import express, { Request, Response } from "express";
 import path from "path";
 import usuariosRoutes from "./routes/usuarios";
 import cadastroDemandas from "./routes/cadastroDemandas";
+import detalhesDemandas from "./routes/detalhesDemandas";
 import cors from "cors";
 import { usuarioDaSessao } from "./sessao";
 import { executarConsulta } from "./database";
@@ -64,6 +66,7 @@ interface Demanda {
 
 // Rotas de cadastro de demandas
 app.use(cadastroDemandas);
+app.use(detalhesDemandas);
 
 
 
