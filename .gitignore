@@ -33,7 +33,9 @@ yarn-error.log*
 .env
 
 # Build output / lib
-lib/
+# Build output / lib
+/lib/*.js
+/lib/*.js.map
 
 # Python (if applicable later)
 __pycache__/
