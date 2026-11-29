@@ -462,8 +462,8 @@ app.get("/demandas", async (req: Request, res: Response) => {
   const ator = usuarioDaSessao(req);
 
   if (!ator) {
-    return res.status(401).json({
-      erro: "Entre novamente com o Oracle disponível."
+    return res.status(400).json({
+      erro: "Faça login novamente."
     });
   }
 
@@ -539,7 +539,7 @@ WHERE EXISTS (
   } catch (erro) {
     console.error("Erro ao consultar demandas:", erro);
 
-    return res.status(503).json({
+    return res.status(500).json({
       erro: "Não foi possível consultar as demandas no Oracle."
     });
   }
@@ -600,22 +600,26 @@ WHERE EXISTS (
   }
 
   // Ordenação
-  if (ordenarPor) {
-    const campo = String(ordenarPor) as campoOrdenacao;
 
-    if (!camposPermitidos.includes(campo)) {
-      return res.status(400).json({
-        erro: `Campo de ordenação inválido. Use: ${camposPermitidos.join(", ")}`
-      });
-    }
+// Ordenação
+// Ordenação
+const campo = (ordenarPor
+  ? String(ordenarPor)
+  : "prioridade") as campoOrdenacao;
 
-    const dir: direcaoOrdenacao =
-      String(direcao).toLowerCase() === "desc"
-        ? "desc"
-        : "asc";
+if (!camposPermitidos.includes(campo)) {
+  return res.status(400).json({
+    erro: `Campo de ordenação inválido. Use: ${camposPermitidos.join(", ")}`
+  });
+}
 
-    resultado = ordenarDemandas(resultado, campo, dir);
-  }
+const dir: direcaoOrdenacao =
+  String(direcao).toLowerCase() === "desc"
+    ? "desc"
+    : "asc";
+
+resultado = ordenarDemandas(resultado, campo, dir);
+
 
   return res.status(200).json(resultado);
 });

@@ -227,7 +227,7 @@ function exibirDemandas(demandas) {
     if (!demandasFiltradas || demandasFiltradas.length === 0) {
         tabela.innerHTML = `
             <tr>
-                <td colspan="9" style="text-align: center;">
+                <td colspan="10" style="text-align: center;">
                     Não há demandas para este filtro.
                 </td>
             </tr>
@@ -246,6 +246,10 @@ function exibirDemandas(demandas) {
 
                 <td data-label="Título">
                     ${escaparHTML(demanda.titulo)}
+                </td>
+                
+                <td data-label="Projeto">
+                    ${escaparHTML(demanda.nomeProjeto)}
                 </td>
 
                 <td data-label="Tipo">
@@ -357,7 +361,7 @@ formulario.addEventListener("submit", function (event) {
         descricao
     };
 
-    // Ao aplicar novos filtros, volta para Todas
+    
     selecionarStatus("");
 
     buscarDemandas(filtros);
