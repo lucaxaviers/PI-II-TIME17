@@ -226,6 +226,18 @@ async function salvar(req: Request, res: Response) {
       ];
       for (const [campo, antes, depois] of alteracoes) {
         if (antes !== depois) {
+          let valorAnterior = String(antes ?? "Sem valor");
+          let valorNovo = String(depois ?? "Sem valor");
+          if (campo === "Responsável") {
+            const usuarios = await conexao.execute<{ id: number; nome: string }>(`
+              SELECT id_usuario "id", nome "nome" FROM usuarios
+              WHERE id_usuario IN (:anterior, :novo)
+            `, { anterior: anterior.idUsuario, novo: dados.responsavel }, opcoes);
+            valorAnterior = usuarios.rows?.find(usuario => usuario.id === anterior.idUsuario)?.nome
+              ?? "Sem responsável";
+            valorNovo = usuarios.rows?.find(usuario => usuario.id === dados.responsavel)?.nome
+              ?? "Sem responsável";
+          }
           await conexao.execute(`
             INSERT INTO historico_demandas
               (id_demanda,id_usuario,tipo_alteracao,valor_anterior,valor_novo)
@@ -234,8 +246,8 @@ async function salvar(req: Request, res: Response) {
             id,
             ator,
             campo,
-            antes: String(antes ?? "Sem valor"),
-            depois: String(depois ?? "Sem valor")
+            antes: valorAnterior,
+            depois: valorNovo
           }, opcoes);
         }
       }
