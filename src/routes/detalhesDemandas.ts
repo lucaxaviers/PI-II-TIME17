@@ -52,14 +52,17 @@ const statusPermitidos: StatusDemanda[] = [
   "Cancelada",
 ];
 
+/** Confere se o identificador recebido pode representar uma demanda existente. */
 function idValido(id: number) {
   return Number.isSafeInteger(id) && id > 0;
 }
 
+/** Valida o status enviado antes de usá-lo em uma transição. */
 function ehStatus(valor: unknown): valor is StatusDemanda {
   return typeof valor === "string" && statusPermitidos.some(status => status === valor);
 }
 
+/** Busca os dados exibidos na tela e retorna 404 quando a demanda não existe. */
 async function obterDemanda(c: oracle.Connection, id: number) {
   const resultado = await c.execute<Demanda>(`
     SELECT
@@ -87,6 +90,7 @@ async function obterDemanda(c: oracle.Connection, id: number) {
   return demanda;
 }
 
+/** Bloqueia a linha da demanda durante uma atualização concorrente de status. */
 async function obterDemandaBloqueada(c: oracle.Connection, id: number) {
   const resultado = await c.execute(
     "SELECT id_demanda FROM demandas WHERE id_demanda = :id FOR UPDATE",
@@ -95,6 +99,7 @@ async function obterDemandaBloqueada(c: oracle.Connection, id: number) {
   if (!resultado.rows?.length) throw new ErroDemanda(404, "Demanda não encontrada.");
 }
 
+/** Aplica as permissões do escopo para administrador, líder e membro da equipe. */
 async function autorizarAcesso(
   c: oracle.Connection,
   demanda: Demanda,
@@ -133,6 +138,9 @@ async function autorizarAcesso(
   throw new ErroDemanda(403, "Você não tem acesso a esta demanda.");
 }
 
+/**
+ * Valida sessão e ID, executa a operação Oracle e converte erros esperados em JSON.
+ */
 async function atender(
   req: Request,
   res: Response,
@@ -157,6 +165,7 @@ async function atender(
   }
 }
 
+/** GET /demandas/:id — detalhes da demanda e permissões do usuário atual. */
 router.get("/demandas/:id", (req, res) =>
   atender(req, res, 200, async (c, ator, id) => {
     const demanda = await obterDemanda(c, id);
@@ -186,6 +195,7 @@ router.get("/demandas/:id", (req, res) =>
   })
 );
 
+/** GET /demandas/:id/comentarios — lista comentários com autor e data. */
 router.get("/demandas/:id/comentarios", (req, res) =>
   atender(req, res, 200, async (c, ator, id) => {
     const demanda = await obterDemanda(c, id);
@@ -205,6 +215,7 @@ router.get("/demandas/:id/comentarios", (req, res) =>
   })
 );
 
+/** POST /demandas/:id/comentarios — registra comentário associado à sessão atual. */
 router.post("/demandas/:id/comentarios", (req, res) =>
   atender(req, res, 201, async (c, ator, id) => {
     const demanda = await obterDemanda(c, id);
@@ -223,6 +234,7 @@ router.post("/demandas/:id/comentarios", (req, res) =>
   })
 );
 
+/** GET /demandas/:id/historico — lista as alterações registradas na demanda. */
 router.get("/demandas/:id/historico", (req, res) =>
   atender(req, res, 200, async (c, ator, id) => {
     const demanda = await obterDemanda(c, id);
@@ -244,6 +256,7 @@ router.get("/demandas/:id/historico", (req, res) =>
   })
 );
 
+/** PATCH /demandas/:id/status — valida transição, atualiza e grava o histórico. */
 router.patch("/demandas/:id/status", (req, res) =>
   atender(req, res, 200, async (c, ator, id) => {
     await obterDemandaBloqueada(c, id);

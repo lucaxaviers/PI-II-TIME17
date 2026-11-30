@@ -22,22 +22,26 @@
     var demandaAtual;
     var permissoesAtuais;
 
+    /** Localiza a área de validação de um campo do formulário. */
     function obterCampo(formulario, nome) {
         return formulario.querySelector('[data-campo="' + nome + '"]');
     }
 
+    /** Exibe a mensagem de validação e destaca o campo inválido. */
     function mostrarErro(campo, mensagem) {
         campo.classList.add("invalido");
         var erro = campo.querySelector(".mensagem-erro");
         if (erro) erro.textContent = mensagem;
     }
 
+    /** Limpa a mensagem e o destaque de validação do campo. */
     function limparErro(campo) {
         campo.classList.remove("invalido");
         var erro = campo.querySelector(".mensagem-erro");
         if (erro) erro.textContent = "";
     }
 
+    /** Mostra uma mensagem de sucesso ou erro na página. */
     function mostrarAlerta(elemento, mensagem, erro) {
         elemento.textContent = mensagem;
         elemento.classList.toggle("alerta-erro", Boolean(erro));
@@ -45,17 +49,20 @@
         elemento.hidden = false;
     }
 
+    /** Limpa e oculta uma mensagem da página. */
     function ocultarAlerta(elemento) {
         elemento.textContent = "";
         elemento.hidden = true;
     }
 
+    /** Envia uma requisição à API e transforma respostas HTTP de erro em exceções. */
     async function requisicao(url, opcoes) {
         var resposta = await fetch(url, opcoes);
         var dados = null;
         try {
             dados = await resposta.json();
         } catch (_erro) {
+            // Se o corpo não for JSON, o status HTTP ainda identifica a falha abaixo.
         }
 
         if (!resposta.ok) {
@@ -68,6 +75,7 @@
         return dados;
     }
 
+    /** Exibe erros da API e encaminha sessões expiradas à tela de login. */
     function tratarErroApi(erro, alerta, mensagemPadrao) {
         if (erro.status === 401) {
             window.location.href = "login.html";
@@ -76,6 +84,7 @@
         mostrarAlerta(alerta, erro.message || mensagemPadrao, true);
     }
 
+    /** Formata datas retornadas pelo Oracle ou exibe um traço se forem inválidas. */
     function formatarData(valor, incluirHora) {
         if (!valor || typeof valor !== "string") return "—";
 
@@ -101,6 +110,7 @@
             : convertida.toLocaleDateString("pt-BR");
     }
 
+    /** Converte um status conhecido em sua classe CSS correspondente. */
     function classeStatus(status) {
         var classes = {
             "Aberta": "aberta",
@@ -112,11 +122,13 @@
         return classes[status] || "";
     }
 
+    /** Atualiza o texto e a cor visual de um indicador de status. */
     function atualizarStatusVisual(elemento, status) {
         elemento.textContent = status || "—";
         elemento.className = "status " + classeStatus(status);
     }
 
+    /** Preenche os dados da demanda e prepara as ações permitidas ao usuário. */
     function renderizarDemanda() {
         var demanda = demandaAtual;
         document.getElementById("codigo-demanda").textContent =
@@ -141,6 +153,7 @@
         renderizarOpcoesStatus(demanda);
     }
 
+    /** Exibe somente transições de status que a API autorizou para o perfil atual. */
     function renderizarOpcoesStatus(demanda) {
         var cartao = document.getElementById("cartao-atualizacao");
         var select = document.getElementById("novoStatus");
@@ -177,6 +190,7 @@
         botao.disabled = false;
     }
 
+    /** Cria um avatar textual para o autor de um comentário. */
     function criarAvatar(nome) {
         var avatar = document.createElement("div");
         avatar.className = "avatar";
@@ -190,6 +204,7 @@
         return avatar;
     }
 
+    /** Renderiza comentários usando nós de texto para manter o conteúdo seguro. */
     function renderizarComentarios(comentarios) {
         areaComentarios.replaceChildren();
         document.getElementById("contador-comentarios").textContent = String(comentarios.length);
@@ -225,6 +240,7 @@
         });
     }
 
+    /** Mostra a criação da demanda e as alterações retornadas pela API. */
     function renderizarHistorico(historico) {
         listaHistorico.replaceChildren();
 
@@ -251,6 +267,7 @@
         });
     }
 
+    /** Valida o conteúdo do comentário antes de enviá-lo à API. */
     function validarComentario() {
         var campo = obterCampo(formComentario, "comentario");
         var texto = document.getElementById("novoComentario").value.trim();
@@ -266,6 +283,7 @@
         return true;
     }
 
+    /** Exige uma opção de status antes do envio do formulário. */
     function validarStatus() {
         var campo = obterCampo(formAtualizacao, "status");
         if (!document.getElementById("novoStatus").value) {
@@ -276,6 +294,7 @@
         return true;
     }
 
+    /** Carrega os detalhes, comentários e histórico da demanda selecionada. */
     async function carregarPagina() {
         try {
             var dados = await requisicao("/demandas/" + encodeURIComponent(idDemanda));
@@ -305,6 +324,7 @@
         return;
     }
 
+    // Envia um comentário e atualiza a lista sem perder o resultado do envio.
     formComentario.addEventListener("submit", async function (evento) {
         evento.preventDefault();
         ocultarAlerta(document.getElementById("alerta-comentario"));
@@ -351,6 +371,7 @@
         }
     });
 
+    // Solicita a transição permitida e recarrega os dados persistidos pela API.
     formAtualizacao.addEventListener("submit", async function (evento) {
         evento.preventDefault();
         ocultarAlerta(document.getElementById("alerta-atualizacao"));
