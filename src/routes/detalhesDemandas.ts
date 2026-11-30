@@ -2,8 +2,13 @@
 import { Router, Request, Response } from "express";
 import oracle from "oracledb";
 import { comConexao } from "../database";
-import { usuarioDaSessao } from "../sessao";
-import { ErroDemanda } from "../feriados";
+import { usuarioDaSessao } from "./usuarios";
+
+class ErroDemanda extends Error {
+  constructor(public status: number, mensagem: string) {
+    super(mensagem);
+  }
+}
 
 const router = Router();
 
