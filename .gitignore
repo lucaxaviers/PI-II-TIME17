@@ -32,10 +32,8 @@ yarn-debug.log*
 yarn-error.log*
 .env
 
-# Build output / lib
-# Build output / lib
-/lib/*.js
-/lib/*.js.map
+# Arquivos gerados pelo TypeScript
+/lib/
 
 # Python (if applicable later)
 __pycache__/

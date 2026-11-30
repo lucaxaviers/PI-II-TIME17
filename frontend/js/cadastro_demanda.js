@@ -1,20 +1,12 @@
-/*------------------------------------------------------------------
- * Autor: Gabriel Santucci de Novaes | 26002102
- * Descricao: Validacao dos campos do cadastro de demanda.
- *            Escopo PI2 - Reuniao 3 (validacoes em JavaScript):
- *            - campos obrigatorios nao podem ficar vazios;
- *            - quantidade minima/maxima de caracteres em titulo e descricao;
- *            - tipo aceito apenas: Tarefa, Defeito, Melhoria ou Documentacao;
- *            - prioridade aceita apenas: Critica, Alta, Media ou Baixa;
- *            - projeto e selecoes obrigatorias;
- *            - prazo com formato e consistencia basica de data;
- *            - mensagens de erro claras e bloqueio do envio com dados invalidos.
- -------------------------------------------------------------------*/
+/*
+  Autor: Gabriel Santucci de Novaes | 26002102
+  Descricao: Validacao e envio do formulario de cadastro e edicao de demandas.
+*/
 
 (function () {
     "use strict";
 
-    /* Apenas os valores previstos no escopo do sistema */
+    // Tipos e prioridades aceitos no cadastro.
     var TIPOS_PERMITIDOS = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
     var PRIORIDADES_PERMITIDAS = ["Crítica", "Alta", "Média", "Baixa"];
     const id = new URLSearchParams(location.search).get("id");
@@ -22,16 +14,12 @@
 
     var formCadastro = document.getElementById("form-cadastro");
 
-    /*--------------------------------------------------------------
-     * Retorna o elemento .campo (data-campo) de um determinado campo
-     --------------------------------------------------------------*/
+    // Retorna o elemento .campo (data-campo) de um determinado campo
     function obterCampo(nome) {
         return formCadastro.querySelector('[data-campo="' + nome + '"]');
     }
 
-    /*--------------------------------------------------------------
-     * Exibe a mensagem de erro dentro do campo
-     --------------------------------------------------------------*/
+    // Exibe a mensagem de erro dentro do campo
     function mostrarErro(campo, mensagem) {
         campo.classList.add("invalido");
         var erro = campo.querySelector(".mensagem-erro");
@@ -40,9 +28,7 @@
         }
     }
 
-    /*--------------------------------------------------------------
-     * Limpa a mensagem de erro do campo
-     --------------------------------------------------------------*/
+    // Limpa a mensagem de erro do campo
     function limparErro(campo) {
         campo.classList.remove("invalido");
         var erro = campo.querySelector(".mensagem-erro");
@@ -51,9 +37,7 @@
         }
     }
 
-    /*--------------------------------------------------------------
-     * Oculta o alerta de sucesso
-     --------------------------------------------------------------*/
+    // Limpa a mensagem do formulario.
     function ocultarAlerta() {
         var alerta = document.getElementById("alerta-cadastro");
         if (alerta) {
@@ -62,9 +46,7 @@
         }
     }
 
-    /*--------------------------------------------------------------
-     * Exibe o alerta de sucesso
-     --------------------------------------------------------------*/
+    // Exibe o resultado do cadastro ou da edicao.
     function mostrarAlerta(mensagem, erro) {
         const alerta = document.getElementById("alerta-cadastro");
         alerta.textContent = mensagem;
@@ -72,6 +54,7 @@
         alerta.hidden = false;
     }
 
+    // Consulta a API e mostra uma mensagem se a conexao falhar.
     async function consultar(url, opcoes) {
         const resposta = await fetch(url, opcoes);
         const dados = await resposta.json();
@@ -86,6 +69,7 @@
         location.href = location.pathname + (seletor.value ? "?id=" + encodeURIComponent(seletor.value) : "");
     });
 
+    // Carrega as opcoes do formulario e os dados da demanda selecionada.
     async function carregar() {
         try {
             const [projetos, usuarios, demandas] = await Promise.all([
@@ -113,9 +97,7 @@
     }
     carregar();
 
-    /*--------------------------------------------------------------
-     * Valida texto obrigatorio respeitando minimo e maximo de caracteres
-     --------------------------------------------------------------*/
+    // Valida texto obrigatorio respeitando minimo e maximo de caracteres
     function textoValido(valor, minimo, maximo) {
         var conteudo = valor.trim();
 
@@ -134,9 +116,7 @@
         return "";
     }
 
-    /*--------------------------------------------------------------
-     * Verifica se a data possui formato e consistência válidos
-     --------------------------------------------------------------*/
+    // Verifica se a data possui formato e consistência válidos
     function dataEhValida(valor) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
             return false;
@@ -156,9 +136,7 @@
         );
     }
 
-    /*--------------------------------------------------------------
-     * Data de hoje no formato AAAA-MM-DD (para comparar com o prazo)
-     --------------------------------------------------------------*/
+    // Data de hoje no formato AAAA-MM-DD (para comparar com o prazo)
     function hojeISO() {
         var agora = new Date();
         var mes = String(agora.getMonth() + 1).padStart(2, "0");
@@ -166,9 +144,7 @@
         return agora.getFullYear() + "-" + mes + "-" + dia;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao do titulo
-     --------------------------------------------------------------*/
+    // Validacao do titulo
     function validarTitulo() {
         var campo = obterCampo("titulo");
         var input = document.getElementById("titulo");
@@ -183,9 +159,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao da descricao
-     --------------------------------------------------------------*/
+    // Validacao da descricao
     function validarDescricao() {
         var campo = obterCampo("descricao");
         var area = document.getElementById("descricao");
@@ -200,9 +174,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao do projeto (selecao obrigatoria)
-     --------------------------------------------------------------*/
+    // Validacao do projeto (selecao obrigatoria)
     function validarProjeto() {
         var campo = obterCampo("projeto");
         var select = document.getElementById("projeto");
@@ -216,9 +188,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao do tipo (apenas Tarefa, Defeito, Melhoria ou Documentacao)
-     --------------------------------------------------------------*/
+    // Validacao do tipo (apenas Tarefa, Defeito, Melhoria ou Documentacao)
     function validarTipo() {
         var campo = obterCampo("tipo");
         var select = document.getElementById("tipo");
@@ -238,9 +208,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao da prioridade (apenas Critica, Alta, Media ou Baixa)
-     --------------------------------------------------------------*/
+    // Validacao da prioridade (apenas Critica, Alta, Media ou Baixa)
     function validarPrioridade() {
         var campo = obterCampo("prioridade");
         var select = document.getElementById("prioridade");
@@ -260,15 +228,13 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao do responsavel (opcional, mas deve ser um valor previsto)
-     --------------------------------------------------------------*/
+    // Validacao do responsavel (opcional, mas deve ser um valor previsto)
     function validarResponsavel() {
         var campo = obterCampo("responsavel");
         var select = document.getElementById("responsavel");
         var valor = select.value;
 
-        // Responsavel pode ficar sem atribuicao (valor vazio = Aberto)
+        // O responsavel pode ficar sem atribuicao.
         if (valor && !Array.from(select.options).some(opcao => opcao.value === valor)) {
             mostrarErro(campo, "Responsável inválido. Selecione uma opção da lista.");
             return false;
@@ -278,9 +244,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Validacao do prazo (formato e consistencia basica da data)
-     --------------------------------------------------------------*/
+    // Validacao do prazo (formato e consistencia basica da data)
     function validarPrazo() {
         var campo = obterCampo("prazo");
         var input = document.getElementById("prazo");
@@ -306,9 +270,7 @@
         return true;
     }
 
-    /*--------------------------------------------------------------
-     * Agrupa todas as validacoes do formulario
-     --------------------------------------------------------------*/
+    // Agrupa todas as validacoes do formulario
     function validarFormulario() {
         var valido = true;
 
@@ -323,9 +285,7 @@
         return valido;
     }
 
-    /*--------------------------------------------------------------
-     * Impede o envio enquanto houver dados invalidos
-     --------------------------------------------------------------*/
+    // Impede o envio enquanto houver dados invalidos
     formCadastro.addEventListener("submit", async function (evento) {
         evento.preventDefault();
         ocultarAlerta();
@@ -373,9 +333,7 @@
         }
     });
 
-    /*--------------------------------------------------------------
-     * Valida cada campo quando o usuario interage com ele
-     --------------------------------------------------------------*/
+    // Valida cada campo quando o usuario interage com ele
     document.getElementById("titulo").addEventListener("input", validarTitulo);
     document.getElementById("descricao").addEventListener("input", validarDescricao);
     document.getElementById("projeto").addEventListener("change", validarProjeto);

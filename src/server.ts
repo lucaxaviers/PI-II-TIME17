@@ -13,7 +13,7 @@ import usuariosRoutes from "./routes/usuarios";
 import cadastroDemandas from "./routes/cadastroDemandas";
 import detalhesDemandas from "./routes/detalhesDemandas";
 import cors from "cors";
-import { usuarioDaSessao } from "./sessao";
+import { usuarioDaSessao } from "./routes/usuarios";
 import { executarConsulta } from "./database";
 
 const app = express();

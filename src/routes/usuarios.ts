@@ -1,12 +1,37 @@
 /*
   Autor: Lucas Rodrigues Xavier | 25000508
+  Autor (sessao): Gabriel Santucci de Novaes | 26002102
   Descricao: Rotas de autenticacao e gestao de usuarios integradas ao Oracle (Reuniao 5 / PI-II)
 */
 
 import { Router, Request, Response } from "express";
 import { Usuario, usuarios } from "../data";
 import { executarConsulta } from "../database";
-import { iniciarSessao, encerrarSessao } from "../sessao";
+import { randomUUID } from "node:crypto";
+
+// Controle da sessao do usuario.
+const sessoes = new Map<string, { id: number; expira: number }>();
+const duracao = 8 * 60 * 60 * 1000;
+function chave(req: Request) {
+  return req.headers.cookie?.match(/(?:^|;\s*)pi_sessao=([\w-]+)/)?.[1] ?? "";
+}
+export function encerrarSessao(req: Request, res: Response) {
+  sessoes.delete(chave(req));
+  res.clearCookie("pi_sessao", { path: "/" });
+}
+export function iniciarSessao(res: Response, id: number) {
+  for (const [token, sessao] of sessoes) {
+    if (sessao.expira <= Date.now()) sessoes.delete(token);
+  }
+  const token = randomUUID();
+  sessoes.set(token, { id, expira: Date.now() + duracao });
+  res.cookie("pi_sessao", token, { httpOnly: true, sameSite: "strict", maxAge: duracao });
+}
+export function usuarioDaSessao(req: Request) {
+  const sessao = sessoes.get(chave(req));
+  return sessao && sessao.expira > Date.now() ? sessao.id : undefined;
+}
+
 
 const router = Router();
 
