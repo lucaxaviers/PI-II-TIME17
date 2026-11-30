@@ -11,7 +11,7 @@ import path from "path";
 import usuariosRoutes from "./routes/usuarios";
 import cadastroDemandas from "./routes/cadastroDemandas";
 import cors from "cors";
-import { usuarioDaSessao } from "./sessao";
+import { usuarioDaSessao } from "./routes/usuarios";
 import { executarConsulta } from "./database";
 
 const app = express();

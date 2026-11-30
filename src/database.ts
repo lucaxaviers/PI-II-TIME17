@@ -1,5 +1,6 @@
 /*
   Autor: Lucas Rodrigues Xavier | 25000508
+  Autor (transacoes de demandas): Gabriel Santucci de Novaes | 26002102
   Descricao: Modulo simples de conexao com o banco de dados Oracle (Reuniao 5 / PI-II)
 */
 
@@ -18,16 +19,26 @@ const dbConfig = {
   connectString: process.env.DB_CONNECT_STRING || "(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=172.16.12.14)(PORT=1521))(CONNECT_DATA=(SID=XE)))",
 };
 
-// Mantém a atualização da demanda e o histórico na mesma conexão.
-export async function comConexao<T>(operacao: (c: oracledb.Connection) => Promise<T>) {
-  const c = await oracledb.getConnection(dbConfig);
+// Grava a demanda e o historico juntos.
+export async function comConexao<T>(operacao: (conexao: oracledb.Connection) => Promise<T>) {
+  const conexao = await oracledb.getConnection(dbConfig);
   try {
-    const resultado = await operacao(c);
-    await c.commit();
+    const resultado = await operacao(conexao);
+    await conexao.commit();
     return resultado;
+  } catch (erro) {
+    try {
+      await conexao.rollback();
+    } catch (erroRollback) {
+      console.error("Erro ao desfazer a transacao:", erroRollback);
+    }
+    throw erro;
   } finally {
-    // O driver desfaz alterações pendentes se a operação falhar antes do commit.
-    await c.close();
+    try {
+      await conexao.close();
+    } catch (erroFechamento) {
+      console.error("Erro ao fechar conexao com o Oracle:", erroFechamento);
+    }
   }
 }
 
