@@ -1,4 +1,4 @@
-// Enrico Locateli Costa | Detalhes, comentários, histórico e status das demandas.
+// Enrico Locateli Costa | 26003119 Detalhes, comentários, histórico e status das demandas.
 import { Router, Request, Response } from "express";
 import oracle from "oracledb";
 import { comConexao } from "../database";
