@@ -308,13 +308,6 @@ body {
     border-radius: 4px;
 }
 
-.alerta {
-    margin-top: 10px;
-    padding: 10px;
-    font-size: 13px;
-    border-radius: 4px;
-}
-
 .alerta-sucesso {
     color: #145a32;
     background-color: #e6f6ec;
