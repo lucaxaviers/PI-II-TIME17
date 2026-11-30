@@ -136,12 +136,14 @@ app.get("/dashboard", async (req: Request, res: Response) => {
 
           OR (
             sessao.perfil = 'Membro da Equipe'
-            AND d.id_responsavel = sessao.id_usuario
-            AND EXISTS (
-              SELECT 1
-              FROM usuarios_projetos vinculo
-              WHERE vinculo.id_usuario = sessao.id_usuario
-              AND vinculo.id_projeto = d.id_projeto
+            AND (
+              d.id_responsavel = sessao.id_usuario
+              OR EXISTS (
+                SELECT 1
+                FROM usuarios_projetos vinculo
+                WHERE vinculo.id_usuario = sessao.id_usuario
+                AND vinculo.id_projeto = d.id_projeto
+              )
             )
           )
         )
@@ -521,17 +523,17 @@ WHERE EXISTS (
         )
 
         OR (
-            -- Membro visualiza apenas suas próprias demandas
-            -- nos projetos aos quais está associado
+            -- Membro visualiza demandas dos projetos associados
+            -- e também demandas atribuídas a ele.
             sessao.perfil = 'Membro da Equipe'
-
-            AND d.id_responsavel = sessao.id_usuario
-
-            AND EXISTS (
-                SELECT 1
-                FROM usuarios_projetos vinculo
-                WHERE vinculo.id_usuario = sessao.id_usuario
-                AND vinculo.id_projeto = d.id_projeto
+            AND (
+                d.id_responsavel = sessao.id_usuario
+                OR EXISTS (
+                    SELECT 1
+                    FROM usuarios_projetos vinculo
+                    WHERE vinculo.id_usuario = sessao.id_usuario
+                    AND vinculo.id_projeto = d.id_projeto
+                )
             )
         )
     )
