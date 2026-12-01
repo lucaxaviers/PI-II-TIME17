@@ -161,33 +161,24 @@ app.get("/projetos", async (req: Request, res: Response) => {
 
 
 
-// Campos permitidos para ordenação
+
+// Campos permitidos para ordenação conforme o escopo
 type campoOrdenacao =
-  | "id"
-  | "titulo"
-  | "tipo"
   | "prioridade"
-  | "idUsuario"
-  | "idProjetoAssociado"
-  | "status"
   | "dataCriacao"
-  | "dataFinalizacao";
+  | "dataFinalizacao"
+  | "status";
 
 type direcaoOrdenacao = "asc" | "desc";
 
 const camposPermitidos: campoOrdenacao[] = [
-  "id",
-  "titulo",
-  "tipo",
   "prioridade",
-  "idUsuario",
-  "idProjetoAssociado",
-  "status",
   "dataCriacao",
   "dataFinalizacao",
+  "status",
 ];
 
-// Pesos para ordenação de prioridade
+
 const pesoPrioridade: Record<prioridadeDemanda, number> = {
   "Crítica": 1,
   "Alta": 2,
@@ -195,7 +186,6 @@ const pesoPrioridade: Record<prioridadeDemanda, number> = {
   "Baixa": 4,
 };
 
-// Pesos para ordenação de status
 const pesoStatus: Record<statusDemanda, number> = {
   "Aberta": 1,
   "Em andamento": 2,
@@ -203,6 +193,17 @@ const pesoStatus: Record<statusDemanda, number> = {
   "Concluída": 4,
   "Cancelada": 5,
 };
+
+// Converte datas para timestamp
+function converterData(data: Date | string | null): number | null {
+  if (data === null) return null;
+
+  const timestamp = data instanceof Date
+    ? data.getTime()
+    : new Date(data).getTime();
+
+  return Number.isNaN(timestamp) ? null : timestamp;
+}
 
 // Função responsável pela ordenação
 function ordenarDemandas(
@@ -214,38 +215,7 @@ function ordenarDemandas(
 
   return [...lista].sort((a, b) => {
 
-    // Campos que aceitam valores nulos
-    if (campo === "dataFinalizacao" || campo === "idUsuario") {
-      const valA = a[campo];
-      const valB = b[campo];
-
-      // Valores nulos permanecem no final
-      if (valA === null && valB === null) return 0;
-      if (valA === null) return 1;
-      if (valB === null) return -1;
-
-      const numA =
-        valA instanceof Date ? valA.getTime() : valA;
-
-      const numB =
-        valB instanceof Date ? valB.getTime() : valB;
-
-      return (numA - numB) * fator;
-    }
-
     switch (campo) {
-      case "id":
-      case "idProjetoAssociado":
-        return (a[campo] - b[campo]) * fator;
-
-      case "titulo":
-      case "tipo":
-        return a[campo].localeCompare(
-          b[campo],
-          "pt-BR",
-          { sensitivity: "base" }
-        ) * fator;
-
       case "prioridade":
         return (
           pesoPrioridade[a.prioridade] -
@@ -260,15 +230,25 @@ function ordenarDemandas(
 
       case "dataCriacao":
         return (
-          a.dataCriacao.getTime() -
-          b.dataCriacao.getTime()
+          (converterData(a.dataCriacao) ?? 0) -
+          (converterData(b.dataCriacao) ?? 0)
         ) * fator;
 
-      default:
-        return 0;
+      case "dataFinalizacao": {
+        const dataA = converterData(a.dataFinalizacao);
+        const dataB = converterData(b.dataFinalizacao);
+
+        // Prazos não definidos permanecem no final
+        if (dataA === null && dataB === null) return 0;
+        if (dataA === null) return 1;
+        if (dataB === null) return -1;
+
+        return (dataA - dataB) * fator;
+      }
     }
   });
 }
+
 
 // GET - Listagem, filtros e ordenação das demandas
 app.get("/demandas", async (req: Request, res: Response) => {
@@ -289,7 +269,11 @@ app.get("/demandas", async (req: Request, res: Response) => {
 
   if (!ator) {
     return res.status(401).json({
+<<<<<<< felipe
       erro: "Entre novamente com o Oracle disponível."
+=======
+      erro: "Faça login novamente."
+>>>>>>> local
     });
   }
 
@@ -425,6 +409,7 @@ WHERE EXISTS (
     );
   }
 
+<<<<<<< felipe
   // Ordenação
   if (ordenarPor) {
     const campo = String(ordenarPor) as campoOrdenacao;
@@ -442,9 +427,31 @@ WHERE EXISTS (
 
     resultado = ordenarDemandas(resultado, campo, dir);
   }
+=======
+
+
+  // Ordenação das demandas
+  const campo = (
+    ordenarPor ? String(ordenarPor) : "prioridade"
+  ) as campoOrdenacao;
+
+  if (!camposPermitidos.includes(campo)) {
+    return res.status(400).json({
+      erro: `Campo de ordenação inválido. Use: ${camposPermitidos.join(", ")}`
+    });
+  }
+
+  const dir: direcaoOrdenacao =
+    String(direcao).toLowerCase() === "desc"
+      ? "desc"
+      : "asc";
+
+  resultado = ordenarDemandas(resultado, campo, dir);
+>>>>>>> local
 
   return res.status(200).json(resultado);
 });
+
 
 // Inicialização do servidor
 app.listen(PORT, () => {
