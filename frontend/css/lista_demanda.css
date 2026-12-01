@@ -1,5 +1,37 @@
+/* ==========================================
+   Autor: Felipe D. dos Passos | 26002875
+   Descricao: Estilização da pagina
+   =========================================  */
 
-/* ===== Configurações gerais ===== */
+/* ===== Variáveis (mude a cor aqui e muda no site todo) ===== */
+
+:root {
+    --azul-900: #1e40af;
+    --azul-600: #2563eb;
+    --azul-700: #1d4ed8;
+    --azul-100: #dbeafe;
+    --azul-50: #eff6ff;
+
+    --fundo: #f4f6fb;
+    --superficie: #ffffff;
+    --borda: #e2e8f0;
+    --borda-forte: #cbd5e1;
+
+    --texto: #1e293b;
+    --texto-medio: #475569;
+    --texto-suave: #64748b;   /* antes #94a3b8: contraste baixo demais */
+
+    --perigo: #dc2626;
+
+    --raio-p: 7px;
+    --raio-m: 10px;
+    --raio-g: 12px;
+
+    --sombra: 0 3px 12px rgba(15, 23, 42, 0.06);
+    --espaco: 22px;
+}
+
+/* ===== Base ===== */
 
 * {
     box-sizing: border-box;
@@ -7,19 +39,32 @@
 
 body {
     margin: 0;
-    background-color: #f4f6fb;
-    color: #1e293b;
+    min-height: 100vh;
+    display: flex;               /* rodapé sempre no fim da tela */
+    flex-direction: column;
+    background-color: var(--fundo);
+    color: var(--texto);
     font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
 }
 
+/* Foco visível para quem navega pelo teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--azul-600);
+    outline-offset: 2px;
+}
 
-/* ===== Cabeçalho e Navbar ===== */
+/* ===== Cabeçalho ===== */
 
 .cabecalho {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(120deg, #1e40af, #2563eb);
+    background: linear-gradient(120deg, var(--azul-900), var(--azul-600));
     padding: 12px 40px;
     min-height: 85px;
     box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
@@ -31,7 +76,7 @@ body {
     transition: transform 0.2s;
 }
 
-.logo img:hover {
+.logo a:hover img {
     transform: scale(1.04);
 }
 
@@ -63,84 +108,94 @@ body {
     transform: translateY(-2px);
 }
 
+.navbar a:focus-visible {
+    outline-color: white;
+}
+
 .navbar .link-sair {
     background-color: rgba(255, 255, 255, 0.13);
     border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .navbar .link-sair:hover {
-    background-color: #dc2626;
-    border-color: #dc2626;
+    background-color: var(--perigo);
+    border-color: var(--perigo);
 }
 
-
 /* ===== Painel de filtros ===== */
+/* Grid em vez de larguras fixas: os campos se ajustam sozinhos */
 
 .filtro_demanda {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 22px;
-    background-color: white;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    align-items: end;
+    gap: 20px;
+    background-color: var(--superficie);
     padding: 25px 30px;
-    margin: 22px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    margin: var(--espaco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-g);
+    box-shadow: var(--sombra);
 }
 
 .filtro_demanda h3 {
-    width: 100%;
+    grid-column: 1 / -1;
     margin: 0;
     padding-bottom: 12px;
-    border-bottom: 1px solid #e2e8f0;
-    color: #1e293b;
+    border-bottom: 1px solid var(--borda);
     font-size: 22px;
     font-weight: 700;
-    text-align: left;
 }
 
 .campo_filtro {
     display: flex;
     flex-direction: column;
     gap: 7px;
+    min-width: 0;                /* evita estourar o grid */
+}
+
+/* Título e descrição ocupam mais espaço.
+   (antes: .campo_filtro:last-of-type, que nunca pegava o campo certo) */
+.campo_filtro:has(#titulo) {
+    grid-column: span 2;
+}
+
+.campo_filtro:has(textarea) {
+    grid-column: 1 / -1;
 }
 
 .filtro_demanda label {
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
+    color: var(--texto-medio);
 }
 
 .filtro_demanda input,
 .filtro_demanda select,
 .filtro_demanda textarea {
-    font-family: Arial, Helvetica, sans-serif;
+    width: 100%;
+    font-family: inherit;
     font-size: 14px;
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-p);
     background-color: white;
     color: #334155;
-    outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filtro_demanda input,
 .filtro_demanda select {
-    width: 200px;
     height: 41px;
 }
 
-#titulo {
-    width: 270px;
-}
-
 .filtro_demanda textarea {
-    width: 500px;
-    max-width: 600px;
     height: 100px;
     resize: vertical;
+}
+
+.filtro_demanda select {
+    cursor: pointer;
 }
 
 .filtro_demanda input:hover,
@@ -152,31 +207,33 @@ body {
 .filtro_demanda input:focus,
 .filtro_demanda select:focus,
 .filtro_demanda textarea:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    border-color: var(--azul-600);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    outline: none;
 }
 
-.filtro_demanda select {
-    cursor: pointer;
-}
-
-.campo_filtro:last-of-type {
-    flex-basis: 100%;
+/* Mensagens de erro (o JS troca o display para block) */
+.erro {
+    display: none;
+    color: var(--perigo);
+    font-size: 13px;
+    padding: 3px 0;
 }
 
 /* ===== Botões dos filtros ===== */
 
 .botoes_filtro {
+    grid-column: 1 / -1;
     display: flex;
-    gap: 10px;
-    width: 100%;
     justify-content: flex-end;
+    gap: 10px;
 }
 
 #btnAplicar,
 #btnLimpar {
     padding: 10px 20px;
-    border-radius: 7px;
+    border-radius: var(--raio-p);
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -184,68 +241,64 @@ body {
 }
 
 #btnAplicar {
-    background-color: #2563eb;
+    background-color: var(--azul-600);
     color: white;
-    border: 1px solid #2563eb;
+    border: 1px solid var(--azul-600);
 }
 
 #btnAplicar:hover {
-    background-color: #1d4ed8;
+    background-color: var(--azul-700);
     transform: translateY(-1px);
 }
 
 #btnLimpar {
     background-color: white;
-    color: #475569;
-    border: 1px solid #cbd5e1;
+    color: var(--texto-medio);
+    border: 1px solid var(--borda-forte);
 }
 
 #btnLimpar:hover {
     background-color: #f1f5f9;
 }
 
-.erro {
-    color: #dc2626;
-    font-size: 13px;
-    padding: 3px;
-    display: none;
-}
-
 /* ===== Filtros de status ===== */
 
 #filtros-status {
     display: flex;
-    justify-content: flex-start;
     flex-wrap: wrap;
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    margin: 22px 22px 15px;
-    padding: 15px;
     gap: 10px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-m);
+    margin: var(--espaco) var(--espaco) 15px;
+    padding: 15px;
 }
 
 .filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background-color: white;
-    border: 1px solid #e2e8f0;
-    color: #475569;
+    border: 1px solid var(--borda);
+    color: var(--texto-medio);
     padding: 9px 15px;
-    border-radius: 7px;
+    border-radius: var(--raio-p);
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .filtro:hover {
-    background-color: #eff6ff;
+    background-color: var(--azul-50);
     border-color: #93c5fd;
 }
 
 .filtro.ativo {
-    background-color: #2563eb;
+    background-color: var(--azul-600);
+    border-color: var(--azul-600);
     color: white;
-    border-color: #2563eb;
 }
 
 #filtros-status .contador {
@@ -255,7 +308,6 @@ body {
     min-width: 24px;
     height: 24px;
     padding: 0 7px;
-    margin-left: 5px;
     border-radius: 20px;
     background-color: #e8eefc;
     color: #334155;
@@ -265,7 +317,40 @@ body {
 
 #filtros-status .filtro.ativo .contador {
     background-color: white;
-    color: #2563eb;
+    color: var(--azul-600);
+}
+
+/* ===== Controles de ordenação (antes não tinham estilo nenhum) ===== */
+
+.controles-ordenacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    width: 96%;
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--texto-medio);
+}
+
+.controles-ordenacao label {
+    font-weight: 600;
+}
+
+.controles-ordenacao select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-p);
+    background-color: white;
+    font-family: inherit;
+    font-size: 13px;
+    color: #334155;
+    cursor: pointer;
+}
+
+.controles-ordenacao select:hover {
+    border-color: #94a3b8;
 }
 
 /* ===== Área das demandas ===== */
@@ -274,12 +359,12 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 0 22px 22px;
+    margin: 0 var(--espaco) var(--espaco);
     padding-bottom: 15px;
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra);
 }
 
 .tabela-wrapper {
@@ -299,23 +384,31 @@ thead {
 }
 
 th {
-    color: #475569;
-    font-weight: 700;
-    text-transform: uppercase;
+    color: var(--texto-medio);
     font-size: 11px;
+    font-weight: 700;
     letter-spacing: 0.3px;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 th,
 td {
-    text-align: left;
     padding: 15px 13px;
-    font-family: Arial, Helvetica, sans-serif;
+    text-align: left;
     border-bottom: 1px solid #e9eef5;
 }
 
 td {
     color: #334155;
+    font-variant-numeric: tabular-nums;   /* números alinhados (ID, datas) */
+}
+
+/* Título pode quebrar linha, mas não deixa a coluna enorme */
+td:nth-child(2) {
+    max-width: 260px;
+    font-weight: 600;
+    color: var(--texto);
 }
 
 tbody tr {
@@ -340,7 +433,7 @@ tbody tr:last-child td {
 .btn-detalhes {
     display: inline-block;
     padding: 8px 14px;
-    background-color: #2563eb;
+    background-color: var(--azul-600);
     color: white;
     text-decoration: none;
     border-radius: 6px;
@@ -350,59 +443,39 @@ tbody tr:last-child td {
 }
 
 .btn-detalhes:hover {
-    background-color: #1d4ed8;
+    background-color: var(--azul-700);
 }
 
 /* ===== Etiquetas de status ===== */
 
 .status {
+    display: inline-block;
     padding: 6px 11px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 600;
-    font-family: Arial, Helvetica, sans-serif;
-    display: inline-block;
     white-space: nowrap;
 }
 
-.status.aberta {
-    background-color: #dbeafe;
-    color: #1d4ed8;
-}
-
-.status.andamento {
-    background-color: #fef3c7;
-    color: #b45309;
-}
-
-.status.revisao {
-    background-color: #ede9fe;
-    color: #6d28d9;
-}
-
-.status.concluida {
-    background-color: #dcfce7;
-    color: #15803d;
-}
-
-.status.cancelada {
-    background-color: #fee2e2;
-    color: #b91c1c;
-}
+.status.aberta    { background-color: #dbeafe; color: #1d4ed8; }
+.status.andamento { background-color: #fef3c7; color: #b45309; }
+.status.revisao   { background-color: #ede9fe; color: #6d28d9; }
+.status.concluida { background-color: #dcfce7; color: #15803d; }
+.status.cancelada { background-color: #fee2e2; color: #b91c1c; }
 
 /* ===== Legenda ===== */
 
 .legenda {
-    margin: 22px;
-    padding: 18px 22px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 25px;
+    gap: 14px 25px;
+    margin: var(--espaco);
+    padding: 18px 22px;
     font-size: 13px;
-    background-color: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    background-color: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio-m);
 }
 
 .legenda > p {
@@ -422,91 +495,64 @@ tbody tr:last-child td {
 
 .item-legenda p {
     margin: 3px 0 0;
-    font-size: 11px;
-    color: #94a3b8;
+    font-size: 12px;
+    color: var(--texto-suave);
 }
 
 .cor {
+    flex-shrink: 0;
     width: 12px;
     height: 12px;
+    margin-top: 3px;
     border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 2px;
 }
 
-.cor.aberta {
-    background-color: #2563eb;
-}
-
-.cor.andamento {
-    background-color: #f59e0b;
-}
-
-.cor.revisao {
-    background-color: #8b5cf6;
-}
-
-.cor.concluida {
-    background-color: #22c55e;
-}
-
-.cor.cancelada {
-    background-color: #ef4444;
-}
+.cor.aberta    { background-color: #2563eb; }
+.cor.andamento { background-color: #f59e0b; }
+.cor.revisao   { background-color: #8b5cf6; }
+.cor.concluida { background-color: #22c55e; }
+.cor.cancelada { background-color: #ef4444; }
 
 /* ===== Rodapé ===== */
 
 #rodape {
-    text-align: center;
+    margin-top: auto;            /* empurra para o fim da página */
     padding: 12px;
-    background-color: #1e40af;
-    margin-top: 25px;
+    text-align: center;
+    background-color: var(--azul-900);
 }
 
 #rodape p {
+    margin: 4px;
     color: white;
     font-size: 13px;
-    margin: 4px;
 }
 
-/* ===== Responsividade: tablet ===== */
+/* ===== Tablet ===== */
 
 @media (max-width: 900px) {
     .cabecalho {
         flex-direction: column;
-        align-items: center;
         gap: 12px;
         padding: 15px;
     }
 
     .navbar ul {
         justify-content: center;
-        gap: 8px;
     }
 
     .filtro_demanda {
+        margin: 15px;
         padding: 20px;
         gap: 15px;
-        margin: 15px;
     }
 
-    .campo_filtro {
-        flex: 1 1 200px;
-    }
-
-    .filtro_demanda input,
-    .filtro_demanda select,
-    #titulo {
-        width: 100%;
-    }
-
-    .filtro_demanda textarea {
-        width: 100%;
-        max-width: 100%;
+    .campo_filtro:has(#titulo) {
+        grid-column: 1 / -1;
     }
 
     #filtros-status {
-        margin: 15px;
+        margin: 15px 15px 12px;
     }
 
     #demandas {
@@ -515,11 +561,10 @@ tbody tr:last-child td {
 
     .legenda {
         margin: 15px;
-        gap: 18px;
     }
 }
 
-/* ===== Responsividade: celular ===== */
+/* ===== Celular ===== */
 
 @media (max-width: 600px) {
     .cabecalho {
@@ -531,38 +576,28 @@ tbody tr:last-child td {
     }
 
     .navbar a {
-        font-size: 12px;
-        padding: 8px;
+        font-size: 13px;
+        padding: 10px;
     }
 
     .filtro_demanda {
+        grid-template-columns: 1fr;
         margin: 10px;
         padding: 15px;
-        gap: 15px;
     }
 
     .filtro_demanda h3 {
         font-size: 20px;
     }
 
-    .campo_filtro {
-        flex-basis: 100%;
-    }
-
-    .filtro_demanda input,
-    .filtro_demanda select,
-    .filtro_demanda textarea {
-        width: 100%;
-        max-width: 100%;
-    }
-
     .botoes_filtro {
-        flex-direction: column;
+        flex-direction: column-reverse;
     }
 
     #btnAplicar,
     #btnLimpar {
         width: 100%;
+        min-height: 44px;        /* alvo de toque confortável */
     }
 
     #filtros-status {
@@ -573,11 +608,12 @@ tbody tr:last-child td {
 
     .filtro {
         flex: 1 1 45%;
-        padding: 9px 8px;
+        justify-content: center;
+        padding: 10px 8px;
     }
 
     #demandas {
-        margin: 10px;
+        margin: 0 10px 10px;
     }
 
     .tabela-wrapper {
@@ -585,6 +621,12 @@ tbody tr:last-child td {
         overflow-x: visible;
     }
 
+    .controles-ordenacao {
+        width: 100%;
+        padding: 12px 15px;
+    }
+
+    /* Tabela vira lista de "cartões" */
     table {
         min-width: 0;
     }
@@ -602,11 +644,11 @@ tbody tr:last-child td {
     }
 
     tbody tr {
-        border: 1px solid #e2e8f0;
-        border-radius: 9px;
         margin-bottom: 12px;
         padding: 8px;
         background-color: white;
+        border: 1px solid var(--borda);
+        border-radius: 9px;
     }
 
     td {
@@ -614,16 +656,21 @@ tbody tr:last-child td {
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        text-align: right;
         padding: 10px 5px;
+        text-align: right;
+        font-size: 13px;
         border-bottom: 1px solid #f1f5f9;
-        font-size: 12px;
     }
 
+    td:nth-child(2) {
+        max-width: none;
+    }
+
+    /* Precisa de data-label="..." em cada <td> (veja observação no JS) */
     td::before {
         content: attr(data-label);
         font-weight: 700;
-        color: #475569;
+        color: var(--texto-medio);
         text-align: left;
     }
 
@@ -636,6 +683,12 @@ tbody tr:last-child td {
         display: none;
     }
 
+    .btn-detalhes {
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+    }
+
     .legenda {
         flex-direction: column;
         align-items: flex-start;
@@ -645,5 +698,19 @@ tbody tr:last-child td {
 
     #rodape {
         margin-top: 15px;
+    }
+}
+
+/* ===== Respeita quem desativa animações no sistema ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+
+    .navbar a:hover,
+    #btnAplicar:hover,
+    .logo a:hover img {
+        transform: none;
     }
 }

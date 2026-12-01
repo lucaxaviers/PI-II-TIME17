@@ -1,5 +1,5 @@
 
-// Desenvolvedora: Gabriela Amanda Pereira
+// Desenvolvedora: Gabriela Amanda Pereira 26005884
 // Descrição: Integração dos dados da API com a Dashboard
 
 const totalDemandas = document.getElementById("totalDemandas");
