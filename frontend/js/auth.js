@@ -9,7 +9,7 @@
  */
 function obterUsuarioLogado() {
   try {
-    const dados = sessionStorage.getItem('usuarioLogado');
+    const dados = localStorage.getItem('usuarioLogado');
     return dados ? JSON.parse(dados) : null;
   } catch (e) {
     console.error('Erro ao ler usuario da sessao:', e);
@@ -36,7 +36,7 @@ function exigirAutenticacao(caminhoLogin = 'login.html') {
  */
 async function fazerLogout(caminhoLogin = 'login.html') {
   await fetch('/logout', { method: 'POST' });
-  sessionStorage.removeItem('usuarioLogado');
+  localStorage.removeItem('usuarioLogado');
   window.location.href = caminhoLogin;
 }
 

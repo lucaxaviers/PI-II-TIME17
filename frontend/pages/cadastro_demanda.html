@@ -1,8 +1,7 @@
-<!--  ==========================================
+<!--
     Autor: Gabriel Santucci de Novaes | 26002102
-    Descricao: Tela de cadastro/edicao de demanda com
-               validacoes em JavaScript (escopo PI2 - Reuniao 3)
-    ==========================================  -->
+    Descricao: Formulario de cadastro e edicao de demandas.
+-->
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -10,14 +9,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DevTrack | Cadastro de Demanda</title>
-    <!-- Alteramos a referencia base para o arquivo da Gabriela que contem o cabecalho correto -->
+    <!-- Estilos compartilhados com a tela de detalhes. -->
     <link rel="stylesheet" href="../css/detalhes_demanda.css">
     <link rel="stylesheet" href="../css/cadastro_demanda.css">
     <script src="../js/auth.js"></script>
 </head>
 <body>
 
-    <!-- Cabecalho IDENTICO ao da tela "Detalhes da demanda" -->
+    <!-- Cabecalho da pagina. -->
     <header id="cabecalho">
         <a id="logo" href="lista_demandas.html">DevTrack</a>
         <h1>Cadastro de demanda</h1>
@@ -27,7 +26,7 @@
     <main class="pagina">
         <a class="voltar" href="lista_demandas.html">← Voltar para demandas</a>
 
-        <!-- O titulo principal da tela, com a barra lateral azul (igual a detalhes_demanda) -->
+        <!-- Identificacao da demanda. -->
         <section class="titulo-demanda">
             <div>
                 <p class="codigo">Nova Demanda</p>
@@ -35,7 +34,7 @@
             </div>
         </section>
 
-        <!-- Container do formulario, aproveitando a classe 'cartao' do detalhes_demanda -->
+        <!-- Formulario de cadastro e edicao. -->
         <section class="cartao form-container">
             <div class="campo">
                 <label for="selecionar-demanda">Cadastrar ou editar uma demanda</label>
@@ -98,7 +97,7 @@
                     <div class="campo flex-item" data-campo="responsavel">
                         <label for="responsavel">Responsável</label>
                         <select id="responsavel" name="responsavel">
-                            <option value="">Sem atribuição (Aberto)</option>
+                            <option value="">Sem atribuição</option>
                         </select>
                         <p class="mensagem-erro" id="erro-responsavel"></p>
                     </div>

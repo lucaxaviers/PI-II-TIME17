@@ -1,14 +1,41 @@
 /*
   Autor: Lucas Rodrigues Xavier | 25000508
+  Autor (sessao): Gabriel Santucci de Novaes | 26002102
   Descricao: Rotas de autenticacao e gestao de usuarios integradas ao Oracle (Reuniao 5 / PI-II)
 */
 
 import { Router, Request, Response } from "express";
-import { Usuario, usuarios } from "../data";
+import { usuarios } from "../data";
 import { executarConsulta } from "../database";
-import { iniciarSessao, encerrarSessao } from "../sessao";
+import { randomUUID } from "node:crypto";
+
+// Controle da sessao do usuario.
+const sessoes = new Map<string, { id: number; expira: number }>();
+const duracao = 8 * 60 * 60 * 1000;
+function chave(req: Request) {
+  return req.headers.cookie?.match(/(?:^|;\s*)pi_sessao=([\w-]+)/)?.[1] ?? "";
+}
+export function encerrarSessao(req: Request, res: Response) {
+  sessoes.delete(chave(req));
+  res.clearCookie("pi_sessao", { path: "/" });
+}
+export function iniciarSessao(res: Response, id: number) {
+  for (const [token, sessao] of sessoes) {
+    if (sessao.expira <= Date.now()) sessoes.delete(token);
+  }
+  const token = randomUUID();
+  sessoes.set(token, { id, expira: Date.now() + duracao });
+  res.cookie("pi_sessao", token, { httpOnly: true, sameSite: "strict", maxAge: duracao });
+}
+export function usuarioDaSessao(req: Request) {
+  const sessao = sessoes.get(chave(req));
+  return sessao && sessao.expira > Date.now() ? sessao.id : undefined;
+}
+
 
 const router = Router();
+
+// Encerra a sessao do usuario atual
 router.post("/logout", (req, res) => {
   encerrarSessao(req, res);
   return res.sendStatus(204);
@@ -26,6 +53,7 @@ router.post("/login", async (req: Request, res: Response) => {
     });
   }
 
+  // Limpa espacos extras e deixa o e-mail minusculo para evitar erro na busca
   const emailLimpo = String(email).trim().toLowerCase();
   const senhaStr = String(senha);
 
@@ -69,8 +97,12 @@ router.post("/login", async (req: Request, res: Response) => {
   }
 });
 
-// GET /usuarios - listagem de usuarios sem expor senhas
+// GET /usuarios - listagem de usuarios sem expor senhas (exige login)
 router.get("/usuarios", async (_req: Request, res: Response) => {
+  if (!usuarioDaSessao(_req)) {
+    return res.status(401).json({ erro: "Faça login novamente." });
+  }
+
   // 1. Tenta buscar do Banco de Dados Oracle
   try {
     const resultado = await executarConsulta<{
@@ -136,7 +168,7 @@ router.post("/usuarios", async (req: Request, res: Response) => {
   const nomeLimpo = String(nome).trim();
   const senhaStr = String(senha);
 
-  // 1. Tenta inserir no Banco de Dados Oracle
+  // Grava o usuario somente no Banco de Dados Oracle
   try {
     await executarConsulta(
       `INSERT INTO usuarios (nome, email, senha, perfil) 
@@ -165,32 +197,10 @@ router.post("/usuarios", async (req: Request, res: Response) => {
       });
     }
 
-    // 2. Fallback em memoria
-    const usuarioExistente = usuarios.find((u) => u.email.toLowerCase() === emailLimpo);
-    if (usuarioExistente) {
-      return res.status(400).json({
-        mensagem: "Já existe um usuário cadastrado com este e-mail.",
-      });
-    }
-
-    const novoId = usuarios.length > 0 ? Math.max(...usuarios.map((u) => u.id)) + 1 : 1;
-    const novoUsuario: Usuario = {
-      id: novoId,
-      nome: nomeLimpo,
-      email: emailLimpo,
-      senha: senhaStr,
-      perfil: perfil as "Administrador" | "Líder de Projeto" | "Membro da Equipe",
-    };
-    usuarios.push(novoUsuario);
-
-    return res.status(201).json({
-      mensagem: "Usuário cadastrado com sucesso!",
-      usuario: {
-        id: novoUsuario.id,
-        nome: novoUsuario.nome,
-        email: novoUsuario.email,
-        perfil: novoUsuario.perfil,
-      },
+    // Sem o banco o cadastro nao e feito, pois o login consulta apenas o Oracle
+    console.error("[CADASTRO ERRO ORACLE] Falha ao gravar o usuário:", erroBanco?.message || erroBanco);
+    return res.status(503).json({
+      mensagem: "Não foi possível cadastrar: falha na conexão com o Banco de Dados Oracle.",
     });
   }
 });

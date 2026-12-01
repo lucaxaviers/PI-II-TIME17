@@ -13,11 +13,17 @@ const listaTipo = document.getElementById("listaTipo");
 const listaCriticas = document.getElementById("listaCriticas");
 const listaPrazos = document.getElementById("listaPrazos");
 
+// Formata a data para o padrão brasileiro
 function formatarData(data) {
+    if (!data) {
+        return "Não informado";
+    }
+
     const partes = data.split("-");
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
+// Exibe as quantidades dos indicadores
 function mostrarContagem(elemento, dados) {
     elemento.innerHTML = "";
 
@@ -25,20 +31,25 @@ function mostrarContagem(elemento, dados) {
         const item = document.createElement("div");
         item.className = "item-contagem";
 
-        item.innerHTML = `
-            <span>${nome}</span>
-            <strong>${quantidade}</strong>
-        `;
+        const texto = document.createElement("span");
+        texto.textContent = nome;
+
+        const numero = document.createElement("strong");
+        numero.textContent = quantidade;
+
+        item.appendChild(texto);
+        item.appendChild(numero);
 
         elemento.appendChild(item);
     }
 }
 
+// Exibe as listas de demandas
 function mostrarDemandas(elemento, demandas) {
     elemento.innerHTML = "";
 
     if (demandas.length === 0) {
-        elemento.innerHTML = "<p>Nenhuma demanda encontrada.</p>";
+        elemento.textContent = "Nenhuma demanda encontrada.";
         return;
     }
 
@@ -46,18 +57,32 @@ function mostrarDemandas(elemento, demandas) {
         const item = document.createElement("div");
         item.className = "demanda-dashboard";
 
-        item.innerHTML = `
-            <strong>${demanda.titulo}</strong>
-            <span>ID: ${demanda.id}</span>
-            <span>Status: ${demanda.status}</span>
-            <span>Prioridade: ${demanda.prioridade}</span>
-            <span>Prazo: ${formatarData(demanda.prazoFinalizacao)}</span>
-        `;
+        const titulo = document.createElement("strong");
+        titulo.textContent = demanda.titulo;
+
+        const id = document.createElement("span");
+        id.textContent = `ID: ${demanda.id}`;
+
+        const status = document.createElement("span");
+        status.textContent = `Status: ${demanda.status}`;
+
+        const prioridade = document.createElement("span");
+        prioridade.textContent = `Prioridade: ${demanda.prioridade}`;
+
+        const prazo = document.createElement("span");
+        prazo.textContent = `Prazo: ${formatarData(demanda.prazoFinalizacao)}`;
+
+        item.appendChild(titulo);
+        item.appendChild(id);
+        item.appendChild(status);
+        item.appendChild(prioridade);
+        item.appendChild(prazo);
 
         elemento.appendChild(item);
     });
 }
 
+// Busca os dados do servidor e atualiza a Dashboard
 async function carregarDashboard() {
     try {
         const resposta = await fetch("/dashboard");
@@ -82,10 +107,16 @@ async function carregarDashboard() {
     } catch (erro) {
         console.error("Erro na Dashboard:", erro);
 
-        document.querySelector(".conteudo").insertAdjacentHTML(
-            "beforeend",
-            '<p class="erro-dashboard">Não foi possível carregar os dados da Dashboard.</p>'
-        );
+        let mensagem = document.querySelector(".erro-dashboard");
+
+        if (!mensagem) {
+            mensagem = document.createElement("p");
+            mensagem.className = "erro-dashboard";
+            mensagem.textContent =
+                "Não foi possível carregar os dados da Dashboard.";
+
+            document.querySelector(".conteudo").appendChild(mensagem);
+        }
     }
 }
 

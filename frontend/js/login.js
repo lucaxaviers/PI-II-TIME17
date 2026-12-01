@@ -4,7 +4,7 @@
 */
 
 // Ao carregar a tela de login, limpa qualquer sessao anterior
-sessionStorage.removeItem('usuarioLogado');
+localStorage.removeItem('usuarioLogado');
 
 document.getElementById('form-login').addEventListener('submit', async function (evento) {
   evento.preventDefault();
@@ -63,8 +63,8 @@ document.getElementById('form-login').addEventListener('submit', async function 
     });
 
     if (resposta.ok) {
-      // Guarda os dados e o perfil do usuario autenticado para manter a sessao ao navegar
-      sessionStorage.setItem('usuarioLogado', JSON.stringify({
+      // Guarda os dados e o perfil do usuario autenticado para manter a sessao ao navegar (inclusive em novas abas)
+      localStorage.setItem('usuarioLogado', JSON.stringify({
         id: dados.id,
         nome: dados.nome,
         email: dados.email,

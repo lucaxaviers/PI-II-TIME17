@@ -1,7 +1,7 @@
-/* ==========================================
-   Autor: Gabriel Santucci de Novaes
-   Descricao: Estilos para o formulario de Cadastro e Edicao de Demanda
-   ========================================== */
+/*
+  Autor: Gabriel Santucci de Novaes | 26002102
+  Descricao: Estilos do formulario de cadastro e edicao de demandas.
+*/
 
 .form-container {
     margin-top: 0;
@@ -95,9 +95,7 @@
     }
 }
 
-/* Mensagens de erro e destaque dos campos inválidos.
-   A classe base .mensagem-erro e o texto de ajuda (.ajuda-campo)
-   vem de detalhes_demanda.css, já carregado nesta página. */
+/* Destaca os campos com erro. */
 .campo.invalido .mensagem-erro {
     display: block;
 }

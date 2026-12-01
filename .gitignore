@@ -32,8 +32,8 @@ yarn-debug.log*
 yarn-error.log*
 .env
 
-# Build output / lib
-lib/
+# Arquivos gerados pelo TypeScript
+/lib/
 
 # Python (if applicable later)
 __pycache__/
