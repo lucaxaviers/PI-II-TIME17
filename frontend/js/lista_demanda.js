@@ -1,4 +1,8 @@
 
+/* ==========================================
+   Autor: Felipe D. dos Passos | 26002875
+   Descricao: Validação, filtros, ordenação e carregamento de demandas
+   =========================================  */
 const formulario = document.querySelector("#formFiltros");
 const campoTitulo = document.querySelector("#titulo");
 const campoPrioridade = document.querySelector("#prioridade");
@@ -6,6 +10,8 @@ const campoTipo = document.querySelector("#tipo");
 const campoResponsavel = document.querySelector("#responsavel");
 const campoProjeto = document.querySelector("#projeto");
 const campoDescricao = document.querySelector("#descricao");
+const campoOrdenarPor = document.querySelector("#ordenarPor");
+const campoDirecao = document.querySelector("#direcao");
 
 const erroTitulo = document.querySelector("#errotitulo");
 const erroDescricao = document.querySelector("#errodescricao");
@@ -20,6 +26,9 @@ const API_URL = "/demandas";
 
 // Armazena as demandas recebidas do backend
 let demandasCarregadas = [];
+
+// Armazena os filtros atualmente aplicados
+let filtrosAtuais = {};
 
 // Status selecionado. Vazio representa Todas.
 let statusSelecionado = "";
@@ -56,9 +65,11 @@ async function buscarDemandas(filtros = {}) {
             }
         });
 
-        const url = parametros.toString()
-            ? `${API_URL}?${parametros.toString()}`
-            : API_URL;
+        // Parâmetros de ordenação
+        parametros.append("ordenarPor", campoOrdenarPor.value);
+        parametros.append("direcao", campoDirecao.value);
+
+        const url = `${API_URL}?${parametros.toString()}`;
 
         const resposta = await fetch(url);
 
@@ -77,6 +88,7 @@ async function buscarDemandas(filtros = {}) {
         console.error("Erro:", erro);
     }
 }
+
 
 
 // Atualiza a quantidade de demandas em cada status
@@ -327,7 +339,10 @@ btnLimpar.addEventListener("click", function () {
     esconderErro(erroTitulo);
     esconderErro(erroQtdFiltros);
     esconderErro(erroDescricao);
+    filtrosAtuais = {};
 
+    campoOrdenarPor.value = "prioridade";
+    campoDirecao.value = "asc";
     selecionarStatus("");
 
     buscarDemandas();
@@ -364,5 +379,17 @@ formulario.addEventListener("submit", function (event) {
     
     selecionarStatus("");
 
-    buscarDemandas(filtros);
+    filtrosAtuais = filtros;
+
+    buscarDemandas(filtrosAtuais);
+
+});
+
+// Eventos dos controles de ordenação
+campoOrdenarPor.addEventListener("change", () => {
+    buscarDemandas(filtrosAtuais);
+});
+
+campoDirecao.addEventListener("change", () => {
+    buscarDemandas(filtrosAtuais);
 });
