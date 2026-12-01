@@ -2,6 +2,7 @@
    Descricao: Servidor Express do DevTrack (arquivo compartilhado, autoria por parte)
    Autor (servidor basico, rota inicial e inicializacao): Enrico Locateli Costa | 26003119
    Autor (rotas de login/cadastro, redirecionamentos e verificacao de sessao): Lucas Rodrigues Xavier | 25000508
+   Autor (desenvolvimento das rotas e integração da Dashboard com o banco de dados): Gabriela Amanda Pereira | 26005884
    Autor (integracao das rotas de cadastro e edicao de demandas): Gabriel Santucci de Novaes | 26002102
    Autor (listagem, filtros e ordenacao de demandas, projetos e usuarios por projeto, CORS e frontend estatico): Felipe D. dos Passos | 26002875
    Autor (detalhes, comentarios, historico e status de demandas): Enrico Locateli Costa | 26003119
